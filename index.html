@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Weather Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #020617;
+        --card: #020617;
+        --card-border: #1e293b;
+        --accent: #38bdf8;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --danger: #fca5a5;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        background:
+          radial-gradient(circle at top, #38bdf8 0, transparent 45%),
+          radial-gradient(circle at bottom, #0f172a 0, #020617 55%);
+        color: var(--text);
+        display: flex;
+        align-items: stretch;
+        justify-content: center;
+        padding: 24px;
+      }
+      .shell {
+        width: 100%;
+        max-width: 960px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+      }
+      header p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 0.875rem;
+      }
+      .grid {
+        display: grid;
+        gap: 20px;
+        grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+      }
+      @media (max-width: 768px) {
+        .grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .card {
+        position: relative;
+        border-radius: 18px;
+        padding: 20px;
+        background: radial-gradient(circle at top left, #0f172a, #020617);
+        border: 1px solid var(--card-border);
+        box-shadow: 0 14px 45px rgba(15, 23, 42, 0.9);
+        overflow: hidden;
+      }
+      .card::before {
+        content: "";
+        position: absolute;
+        inset: -40%;
+        background:
+          radial-gradient(circle at top, rgba(56, 189, 248, 0.09), transparent),
+          radial-gradient(circle at bottom, rgba(37, 99, 235, 0.06), transparent);
+        opacity: 0.7;
+        pointer-events: none;
+      }
+      .card-inner {
+        position: relative;
+        z-index: 1;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+      .badge-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid #1f2937;
+        background: rgba(15, 23, 42, 0.9);
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+      .pill span.emoji {
+        font-size: 1.2rem;
+      }
+      .pill-status {
+        background: rgba(16, 185, 129, 0.1);
+        border-color: rgba(16, 185, 129, 0.4);
+        color: #6ee7b7;
+      }
+      .pill-status.error {
+        background: rgba(248, 113, 113, 0.08);
+        border-color: rgba(248, 113, 113, 0.5);
+        color: var(--danger);
+      }
+      .subtitle {
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+      .subtitle strong {
+        color: var(--accent);
+        font-weight: 500;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 20px;
+      }
+      @media (max-width: 640px) {
+        .metrics {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      .metric {
+        border-radius: 14px;
+        padding: 12px;
+        background: rgba(15, 23, 42, 0.95);
+        border: 1px solid var(--card-border);
+      }
+      .metric-label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+      .metric-value {
+        margin-top: 6px;
+        font-size: 1.6rem;
+        font-weight: 600;
+      }
+      .metric-desc {
+        margin-top: 4px;
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+      .condition-row {
+        margin-top: 18px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid var(--card-border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+      .condition-main {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .condition-main h2 {
+        margin: 0;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+      .condition-main p {
+        margin: 0;
+        font-size: 1rem;
+      }
+      .condition-meta {
+        margin: 0;
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+      .error-text {
+        margin: 0;
+        font-size: 0.75rem;
+        color: var(--danger);
+        max-width: 260px;
+      }
+      .sidebar-card {
+        border-radius: 18px;
+        padding: 16px;
+        background: rgba(15, 23, 42, 0.95);
+        border: 1px solid var(--card-border);
+      }
+      .sidebar-card h3 {
+        margin: 0 0 6px;
+        font-size: 0.75rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .sidebar-card p {
+        margin: 0;
+        font-size: 0.8rem;
+        color: var(--text);
+      }
+      .btn {
+        border-radius: 999px;
+        padding: 7px 16px;
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        background: rgba(15, 23, 42, 0.95);
+        color: var(--text);
+        font-size: 0.85rem;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .btn:hover {
+        border-color: rgba(148, 163, 184, 0.9);
+        background: rgba(15, 23, 42, 1);
+      }
+      .btn span.icon {
+        font-size: 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div>
+          <h1>Weather Dashboard</h1>
+          <p>Live simulated weather generated by a native C++ engine.</p>
+        </div>
+        <button class="btn" type="button" onclick="refreshWeather()">
+          <span class="icon">🔄</span>
+          Refresh
+        </button>
+      </header>
+
+      <main>
+        <section class="grid">
+          <article class="card">
+            <div class="card-inner">
+              <div class="row">
+                <div>
+                  <h2 style="margin: 0; font-size: 1rem; color: #e5e7eb">
+                    Current Conditions
+                  </h2>
+                  <p class="subtitle" id="updated-text">
+                    Waiting for data from the weather engine…
+                  </p>
+                </div>
+                <div class="badge-row">
+                  <div class="pill" id="condition-pill" style="display: none">
+                    <span class="emoji" id="condition-emoji">⛅️</span>
+                    <span id="condition-label">Condition</span>
+                  </div>
+                  <div class="pill pill-status" id="status-pill">
+                    Live
+                  </div>
+                </div>
+              </div>
+
+              <div class="metrics">
+                <div class="metric">
+                  <div class="metric-label">Temperature</div>
+                  <div class="metric-value">
+                    <span id="temp-text">—</span>
+                    <span style="font-size: 0.85rem; color: var(--muted)">°C</span>
+                  </div>
+                  <p class="metric-desc" id="temp-desc">
+                    Feels-like information will appear here.
+                  </p>
+                </div>
+
+                <div class="metric">
+                  <div class="metric-label">Humidity</div>
+                  <div class="metric-value">
+                    <span id="humidity-text">—</span>
+                    <span style="font-size: 0.85rem; color: var(--muted)">%</span>
+                  </div>
+                  <p class="metric-desc" id="humidity-desc">
+                    Comfort level based on humidity will show up here.
+                  </p>
+                </div>
+
+                <div class="metric">
+                  <div class="metric-label">Wind</div>
+                  <div class="metric-value">
+                    <span id="wind-text">—</span>
+                    <span style="font-size: 0.85rem; color: var(--muted)"
+                      >km/h</span
+                    >
+                  </div>
+                  <p class="metric-desc" id="wind-desc">
+                    Breeze strength and tips will appear here.
+                  </p>
+                </div>
+              </div>
+
+              <div class="condition-row">
+                <div class="condition-main">
+                  <h2>Summary</h2>
+                  <p id="summary-text">Waiting for current weather…</p>
+                  <p class="condition-meta" id="meta-text"></p>
+                </div>
+                <p class="error-text" id="error-text" style="display: none"></p>
+              </div>
+            </div>
+          </article>
+
+          <aside class="sidebar-card">
+            <h3>How this works</h3>
+            <p>
+              This dashboard is rendered in plain HTML, served by a lightweight
+              Java HTTP server. Every refresh triggers a native C++20 engine
+              that simulates weather data and returns it as JSON, which is then
+              displayed here.
+            </p>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      async function fetchWeather() {
+        const statusPill = document.getElementById("status-pill");
+        const errorText = document.getElementById("error-text");
+        statusPill.textContent = "Fetching…";
+        statusPill.classList.remove("error");
+        errorText.style.display = "none";
+
+        try {
+          const response = await fetch("/api/weather");
+          if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+          }
+          const data = await response.json();
+          renderWeather(data);
+          statusPill.textContent = "Live";
+        } catch (err) {
+          console.error(err);
+          statusPill.textContent = "Error";
+          statusPill.classList.add("error");
+          errorText.textContent =
+            "Failed to load weather data. Please try again.";
+          errorText.style.display = "block";
+        }
+      }
+
+      function emojiForCondition(temp, wind) {
+        if (temp > 28) return "☀️";
+        if (temp < 5) return "❄️";
+        if (wind > 25) return "🌬️";
+        return "⛅️";
+      }
+
+      function renderWeather(data) {
+        const temp = data.temperatureCelsius;
+        const humidity = data.humidityPercent;
+        const wind = data.windSpeedKph;
+        const condition = data.condition;
+        const timestamp = data.timestampIso;
+
+        document.getElementById("temp-text").textContent =
+          typeof temp === "number" ? temp.toFixed(1) : "—";
+        document.getElementById("humidity-text").textContent =
+          typeof humidity === "number" ? humidity.toFixed(1) : "—";
+        document.getElementById("wind-text").textContent =
+          typeof wind === "number" ? wind.toFixed(1) : "—";
+
+        const tempDesc =
+          temp > 28
+            ? "Hot outside – stay hydrated."
+            : temp < 5
+            ? "Very cold – dress warmly."
+            : "Comfortable temperature.";
+        document.getElementById("temp-desc").textContent = tempDesc;
+
+        const humidityDesc =
+          humidity < 35
+            ? "Dry air – you may feel it in your skin."
+            : humidity > 70
+            ? "Humid and muggy outside."
+            : "Comfortable humidity.";
+        document.getElementById("humidity-desc").textContent = humidityDesc;
+
+        const windDesc =
+          wind > 40
+            ? "Strong winds – secure loose items."
+            : wind > 15
+            ? "Breezy conditions."
+            : "Light wind.";
+        document.getElementById("wind-desc").textContent = windDesc;
+
+        const emoji = emojiForCondition(temp, wind);
+        document.getElementById("condition-emoji").textContent = emoji;
+        document.getElementById("condition-label").textContent = condition;
+        document.getElementById("condition-pill").style.display = "inline-flex";
+
+        const updatedAt = new Date(timestamp || Date.now());
+        const updatedText =
+          "Updated at " + updatedAt.toLocaleTimeString(undefined, { hour12: false });
+        document.getElementById("updated-text").innerHTML =
+          '<span class="subtitle"><strong>Engine</strong> · ' +
+          updatedText +
+          "</span>";
+
+        document.getElementById("summary-text").textContent =
+          "Conditions are " +
+          condition.toLowerCase() +
+          " with a temperature of " +
+          temp.toFixed(1) +
+          "°C.";
+        document.getElementById("meta-text").textContent =
+          "Humidity " +
+          humidity.toFixed(1) +
+          "% · Wind " +
+          wind.toFixed(1) +
+          " km/h";
+      }
+
+      function refreshWeather() {
+        fetchWeather();
+      }
+
+      // Initial load + periodic refresh
+      fetchWeather();
+      setInterval(fetchWeather, 15000);
+    </script>
+  </body>
+  </html>
+
+
